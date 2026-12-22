@@ -20,5 +20,4 @@ jobs:
       - name: Run Workhouse Pro
         run: |
           chmod +x ai-command-center/workhouse-pro.sh
-          cd ai-command-center
-          sh workhouse-pro.sh
+          sh ai-command-center/workhouse-pro.sh
