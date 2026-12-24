@@ -17,21 +17,31 @@ jobs:
         with: { node-version: '22' }
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '21' }
-      - run: npm install
-      - run: npm run build
-      - run: npx cap add android
-      - run: npx cap sync android
+      - name: Install dependencies
+        run: npm install
+      - name: Build web application
+        run: npm run build
+      - name: Create Android project
+        run: npx cap add android
+      - name: Generate app icons and splash (optional)
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android
+      - name: Sync Android assets
+        run: npx cap sync android
       - name: Build debug APK
         working-directory: autonomous/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk TradeBrain-Autonomous.apk
-      - uses: actions/upload-artifact@v4
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk TradeBrain.apk
+      - name: Keep APK as a build artifact
+        uses: actions/upload-artifact@v4
         with:
           name: TradeBrain-Autonomous-debug-apk
-          path: autonomous/TradeBrain-Autonomous.apk
-      - uses: softprops/action-gh-release@v2
+          path: autonomous/TradeBrain.apk
+      - name: Publish TradeBrain.apk as a release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: tradebrain-autonomous-latest
           name: TradeBrain Autonomous (latest build)
           target_commitish: ${{ github.sha }}
-          files: autonomous/TradeBrain-Autonomous.apk
+          files: autonomous/TradeBrain.apk

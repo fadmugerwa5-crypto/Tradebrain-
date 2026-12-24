@@ -1,0 +1,24 @@
+{
+  "name": "tradebrain-autonomous-desktop",
+  "version": "1.0.0",
+  "description": "TradeBrain Autonomous desktop app",
+  "author": "TradeBrain",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tradebrain.autonomous.desktop",
+    "productName": "TradeBrain Autonomous",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "icon.png", "dist/**/*"],
+    "npmRebuild": false,
+    "win": { "target": "portable", "icon": "icon.png" },
+    "portable": { "artifactName": "TradeBrain-Autonomous-${version}-portable.exe" }
+  }
+}

@@ -1,0 +1,42 @@
+name: Build TradeBrain Autonomous Windows app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['autonomous/**', '.github/workflows/autonomous-windows.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: autonomous
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install app dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web bundle
+        run: npm run build
+      - name: Copy bundle into the desktop shell
+        run: rm -rf desktop/dist && cp -r dist desktop/dist
+      - name: Install desktop dependencies
+        working-directory: autonomous/desktop
+        run: npm install --no-audit --no-fund
+      - name: Build portable Windows app
+        working-directory: autonomous/desktop
+        run: npx electron-builder --win portable --publish never
+      - name: Keep the exe as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TradeBrain-Autonomous-windows-portable
+          path: autonomous/desktop/release/*.exe
+      - name: Publish the exe as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tradebrain-autonomous-desktop-latest
+          name: TradeBrain Autonomous Windows (latest build)
+          target_commitish: ${{ github.sha }}
+          files: autonomous/desktop/release/*.exe
