@@ -2,7 +2,7 @@ name: Build TradeBrain Autonomous Native APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, tradebrain-native ]
 permissions:
   contents: read
 jobs:
